@@ -12,7 +12,16 @@ metadata:
 
 Agent Relay is a one-time project installer plus a project-local runtime. After initialization, the target project retains the capability through `.agent-relay/`, `AGENTS.md`, and thin harness adapters. Do not ask the user to invoke this installer again for normal project work.
 
-The user's current explicit request always overrides stored goals and historical next steps.
+The user's current explicit request or parent-assigned task always overrides stored goals and historical next steps.
+
+## Keep the assigned task primary
+
+- Relay setup and preflight are supporting steps, not the deliverable. After any approved setup or read-only preflight, continue the original task in the same turn; do not reply only with initialization or status when implementation, analysis, review, or testing was assigned.
+- Choose the mode before running commands: explicit Relay setup/maintenance uses the relevant procedure below; ordinary or delegated work uses existing project state only. Loading this Skill, entering a project, or receiving a subagent assignment is not authorization to install, repair, migrate, or enable Relay features.
+- If Relay is absent and setup was not requested, do not run `init` or ask for setup approval. Continue the assigned task without Relay unless project policy explicitly requires coordination before writes; in that case, pause affected writes and report the precise blocker to the caller. Do not install in a temporary worktree just because a parent project uses Relay.
+- A delegated subagent keeps its caller's objective, scope, read-only restrictions, and return format. Read relevant existing handoff context, then do the assigned work. Read-only analysis/review must not create Relay tasks, checkpoints, events, or completion records.
+- A native harness task ID is not a Relay task ID. Do not adopt, checkpoint, or finish a parent's Relay task, or treat a parent's lease as your own. For modifying work, coordinate scoped ownership with the caller; respect live conflicts and return the exact conflict instead of looping through setup or bypassing it. Use `checkpoint` and `finish` only for your own explicitly claimed Relay task and always pass its explicit `--task-id`.
+- If Relay is unavailable, invalid, or needs migration, do not repair it as a side task. Continue safe read-only work; pause writes whose required coordination cannot be established. Return completed work and the actual blocker, never claim the requested task is complete merely because Relay is healthy.
 
 ## Handle a one-line setup request
 
@@ -32,7 +41,9 @@ scripts/relay.py
 
 Use Python 3.9 or newer. Do not install Python packages; the runtime uses only the standard library.
 
-## Decide whether to initialize
+## Initialize only for an explicit setup request
+
+This procedure applies only when the user explicitly requested Relay installation or setup. For ordinary or delegated work, follow **Keep the assigned task primary** instead.
 
 1. Determine the user-approved target project root. Prefer its Git root; otherwise use the current folder.
    Respect an existing project opt-out or alternative handoff protocol. A status audit alone does not authorize installing Relay.
@@ -58,7 +69,7 @@ python3 "/absolute/project/path/.agent-relay/relay.py" doctor
 python3 "/absolute/project/path/.agent-relay/relay.py" report
 ```
 
-8. Report every created or modified path, adapter skips, doctor failures, and the first safe next step.
+8. Report every created or modified path, adapter skips, and doctor failures concisely. If setup was the only request, summarize it; if the same request also assigned substantive work, continue that work now instead of ending with a setup report.
 
 ## Update an existing installation
 
@@ -108,7 +119,7 @@ python3 .agent-relay/relay.py start \
   --scope "tests/**"
 ```
 
-Declare only intended writes. Read-only work may omit `--scope`. Pass safe harness, model, and capability names with `--harness`, `--model`, and repeated `--capability` when known; never pass configuration values or credentials. If an active lease overlaps, do not bypass it: wait, split the work, coordinate with the owner, or use an isolated Git worktree. Separate worktrees of the same repository share leases only after each one opts in with `worktree enable`; an unregistered worktree keeps its own local state.
+Declare only intended writes in one `start` call with repeated `--scope` options and retain its returned task ID for every later lifecycle command. Read-only analysis/review does not need a Relay task and must not run `start`, `checkpoint`, or `finish` under a no-write assignment; scope-free `start` still mutates Relay state. Never implicitly select or finish a parent's task. Pass safe harness, model, and capability names with `--harness`, `--model`, and repeated `--capability` when known; never pass configuration values or credentials. If an active lease overlaps, do not bypass it: wait, split the work, coordinate with the owner, or use an isolated Git worktree. Separate worktrees of the same repository share leases only after each one opts in with `worktree enable`; an unregistered worktree keeps its own local state.
 
 If a lease expired, run `doctor` to inspect it and start a replacement task with the relevant predecessor ID in its operational summary. `start` marks expired active tasks as expired and records their IDs. Do not hand-edit task JSON to renew or complete old work.
 

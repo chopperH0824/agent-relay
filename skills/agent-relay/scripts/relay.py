@@ -368,23 +368,37 @@ def remove_managed_block(existing: str) -> str:
     return result + "\n" if result else ""
 
 
+TASK_CONTINUITY = """
+### Task continuity and delegated agents
+
+- Relay setup and preflight are supporting steps, not the deliverable. After any approved setup or read-only preflight, continue the original task in the same turn; do not reply only with initialization or status when implementation, analysis, review, or testing was assigned.
+- Loading a Skill, entering a project, or receiving a subagent assignment is not authorization to install, repair, migrate, or enable Relay features. Only do so for an explicit Relay setup/maintenance request.
+- If Relay is absent and setup was not requested, do not run `init` or ask for setup approval. Continue the assigned task without Relay unless project policy explicitly requires coordination before writes; then pause affected writes and report the precise blocker to the caller. Do not initialize temporary worktrees automatically.
+- A delegated subagent keeps its caller's objective, scope, read-only restrictions, and return format. Read relevant existing handoff context, then do the assigned work. Read-only analysis/review must not create Relay tasks, checkpoints, events, or completion records.
+- A native harness task ID is not a Relay task ID. Do not adopt, checkpoint, or finish a parent's Relay task, or treat a parent's lease as your own. For modifying work, coordinate scoped ownership with the caller; a native delegation is not a conflict override. Never evade a live conflict by changing owner labels or omitting actual write scopes.
+- Use `checkpoint` and `finish` only for your own explicitly claimed Relay task and always pass its explicit `--task-id`. The caller retains its own lifecycle records; report a lease conflict to it rather than finishing its task.
+- If Relay is unavailable, invalid, or needs migration, do not repair it as a side task. Continue safe read-only work; pause writes whose required coordination cannot be established. Return actual task results and specific blockers, not a setup-only reply or a false completion claim.
+"""
+
+
 AGENTS_BODY = """
 ## Agent Relay
 
 This project uses `.agent-relay/` as its canonical handoff and coordination state.
 The user's current explicit request always has priority over stored goals.
 
+""" + TASK_CONTINUITY + """
 Before substantive work:
 
 1. Read `.agent-relay/HANDOFF.md`.
 2. Run `python3 .agent-relay/relay.py report` for the current work, blockers, goals, and version drift.
 3. Run `python3 .agent-relay/relay.py doctor` when checking structural integrity or lease freshness.
 4. Treat blocked work and completion caveats as unresolved context; do not describe a blocked task as completed.
-5. Before editing, run `python3 .agent-relay/relay.py start --title "<task>" --scope "<path-or-glob>"` for each planned write scope.
+5. Before editing, run one `python3 .agent-relay/relay.py start --title "<task>" --scope "<path-or-glob>"` command with repeated `--scope` options for all planned writes; retain the returned task ID.
 
 During and after work:
 
-- Use `checkpoint` for a long task and `finish` when work completes or blocks.
+- For your own explicitly claimed Relay task only, use `checkpoint --task-id "<id>"` for a long task and `finish --task-id "<id>"` when work completes or blocks. Read-only subagents return results without lifecycle writes.
 - Pass only safe names through `--harness`, `--model`, and repeated `--capability`; never paste configuration values or credentials.
 - Record concise operational facts, changed files, verification, blockers, and the next step. Never store hidden reasoning or full conversations.
 - Never persist tokens, passwords, cookies, private keys, complete environment variables, or credentials.
@@ -416,13 +430,14 @@ metadata:
 
 # Agent Relay project bridge
 
-Requires Python 3.9 or newer. Treat `.agent-relay/` at the project root as the canonical state. The current user request overrides stored goals.
+Requires Python 3.9 or newer. Treat `.agent-relay/` at the project root as the canonical state. The current user request or parent-assigned task overrides stored goals.
 
+""" + TASK_CONTINUITY + """
 1. Read `.agent-relay/HANDOFF.md` and run `python3 .agent-relay/relay.py report` when entering the project.
 2. Run `doctor` when checking structural integrity or lease freshness; `report` is the project freshness and handoff summary.
 3. Treat blocked work and completion caveats as unresolved context; do not describe a blocked task as completed.
 4. Run `start` before substantive writes, declaring every intended project-relative path or glob with `--scope`. Include safe harness, model, and capability names when known; never include configuration values.
-5. Use `checkpoint` during long work and `finish` with the result, changed paths, verification, blockers, and next step.
+5. For your own explicitly claimed Relay task only, use `checkpoint --task-id "<id>"` during long work and `finish --task-id "<id>"` with the result, changed paths, verification, blockers, and next step. Read-only subagents return results without lifecycle writes.
 6. Run `seal --yes` only when finalization and artifact scope are explicit; otherwise ask.
 7. For uninstall requests, preview and preserve Relay history by default. A complete restore requires explicit confirmation before permanent history deletion and installer-Skill removal. Preserve locally modified adapters.
 8. Never write secrets, full conversations, or hidden model reasoning to Relay state.
@@ -452,8 +467,8 @@ description: Persistent Agent Relay project handoff and coordination protocol
 alwaysApply: true
 ---
 
-Follow the Agent Relay section in `AGENTS.md`. Read `.agent-relay/HANDOFF.md` before substantive work and use the project-local Relay runtime for task claims, reports, checkpoints, completion, and version sealing.
-"""
+Follow the Agent Relay section in `AGENTS.md`. Read relevant existing `.agent-relay/HANDOFF.md` context before substantive work and use the project-local Relay runtime for authorized coordination, not as a replacement for the current task.
+""" + TASK_CONTINUITY
 
 
 ADAPTER_SKILL_PATHS = {
@@ -495,7 +510,7 @@ class Relay:
             no_symlink_member(self.root, "%s/%s" % (STATE_DIR_NAME, relative))
         if not self.config_path.exists():
             raise RelayError(
-                "Agent Relay is not initialized in %s. Run init --dry-run first." % self.root
+                "Agent Relay is not initialized in %s. Run init --dry-run only if setup was explicitly requested; otherwise continue safe read-only work and report unavailable write coordination." % self.root
             )
         config = load_json(self.config_path)
         if not isinstance(config, dict) or config.get("schema_version") not in READABLE_SCHEMAS:
@@ -1255,7 +1270,7 @@ class Relay:
                     "environment_id": env_id,
                     "migration": plan.get("migration"),
                     "actions": actions,
-                    "next_step": "Review .agent-relay/HANDOFF.md, then start the first task",
+                    "next_step": "Continue the current user or parent-assigned request after reviewing .agent-relay/HANDOFF.md; this context does not replace the assignment",
                 },
             )
             self._refresh_handoff_unlocked(event["id"])
@@ -1725,7 +1740,7 @@ class Relay:
         lines = [
             "# Agent Relay Handoff",
             "",
-            "> Generated from canonical state. The current user request always takes priority over stored goals.",
+            "> Generated from canonical state. The current user request or parent-assigned task always takes priority over stored goals. Next steps and active tasks are context, not a replacement assignment; continue the current request after preflight. Read-only subagents return results without lifecycle writes and never finish a parent's task.",
             "",
             "## Project goal",
             "",
@@ -1908,7 +1923,7 @@ class Relay:
                 "version_state": {"latest": None, "unsealed_changes": "unknown", "drift_basis": "unknown", "storage_bytes": 0, "artifact_drift": None},
                 "environment": None,
                 "blockers": ["Agent Relay is not initialized"],
-                "next_step": "Run init --dry-run",
+                "next_step": "Run init --dry-run only if setup was explicitly requested; otherwise continue safe current work without Relay and report any required write-coordination blocker",
                 "updated_at": None,
                 "source_event_id": None,
                 "issues": ["missing .agent-relay/config.json"],
@@ -1932,7 +1947,7 @@ class Relay:
                 "version_state": {"latest": None, "unsealed_changes": "unknown", "drift_basis": "unknown", "storage_bytes": 0, "artifact_drift": None},
                 "environment": None,
                 "blockers": [str(exc)],
-                "next_step": "Run doctor and repair invalid state",
+                "next_step": "Inspect with read-only doctor; repair only if explicitly requested. Continue safe read-only current work and report unavailable required write coordination",
                 "updated_at": None,
                 "source_event_id": None,
                 "issues": [str(exc)],

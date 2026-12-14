@@ -4,6 +4,13 @@ All notable changes to Agent Relay are documented here. The project follows [Sem
 
 ## [Unreleased]
 
+### Fixed
+
+- Keep the current user or parent-delegated assignment primary: Relay initialization and read-only preflight are supporting steps, not task completion. Ordinary project work no longer implies permission to install, repair, migrate, or enable Relay.
+- Propagate task-continuity rules to generated project instructions, Skill bridges, Cursor rules, handoffs, and missing/degraded-state diagnostics. Continue safe read-only work when Relay is unavailable; do not bypass required write coordination.
+- Clarify that read-only subagents must not create lifecycle records or finish a parent's task. Use explicit task IDs only for personally claimed work and preserve active write-scope conflict enforcement.
+- Add instruction-contract and state-preservation regressions. These validate generated guidance and runtime invariants, not guaranteed model compliance. Existing project installations need an explicitly scoped refresh to receive updated instructions; installer updates alone do not refresh them.
+
 ## [0.2.0] - 2026-11-09
 
 ### Added
