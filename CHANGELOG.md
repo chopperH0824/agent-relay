@@ -4,6 +4,20 @@ All notable changes to Agent Relay are documented here. The project follows [Sem
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Search goals, decisions, tasks and all checkpoints with `recall`. Results are grouped, dated, cited and filtered by topic, local dates or file scopes. The trusted reader supports both existing project formats.
+- Record confirmed decisions separately from proposals and follow supersession links without editing prior events.
+- Bind new tasks to a session digest when available, validate reported paths, and transfer a live task explicitly with `takeover`. Enabled session-start hooks can include topic recall.
+
+### Changed
+
+- `checkpoint` and `finish` require explicit task IDs. Repeat the supplied owner label for tasks created without session evidence. Finish now retains only explicitly stated completion caveats and follow-ups.
+- Separate long-term project goals from temporary objectives. Multiple tasks show separate next steps. Ordinary delivery does not seal a copy.
+- Make repeated setup a no-op. Show changed goals, environment files and recovery in upgrade previews. Use a verified Git commit or a single private rolling recovery set. Preserve edited recovery files and older archives.
+
 ### Fixed
 
 - Keep the current user or parent-delegated assignment primary: Relay initialization and read-only preflight are supporting steps, not task completion. Ordinary project work no longer implies permission to install, repair, migrate, or enable Relay.
@@ -76,7 +90,8 @@ All notable changes to Agent Relay are documented here. The project follows [Sem
 - Manual WorkBuddy bridge guidance without inventing an undocumented `skill.yml` schema.
 - MIT license, CI matrix, unit/integration tests, bilingual documentation, demo, and social preview assets.
 
-[Unreleased]: https://github.com/chopperH0824/agent-relay/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/chopperH0824/agent-relay/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.3.0
 [0.2.0]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.2.0
 [0.1.1]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.1.1
 [0.1.0]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.1.0

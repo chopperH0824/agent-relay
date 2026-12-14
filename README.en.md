@@ -72,7 +72,7 @@ The agent translates intent into project-local operations. Historical goals prov
 | The project itself should retain handoff capability | You expect project rules to bypass system, organization, or user policy |
 
 > [!NOTE]
-> **Current release: `v0.2.0`.** This release adds a previewable Schema 1 → 2 migration, opt-in lifecycle hooks that never edit harness configuration, per-worktree shared leases for worktrees of one repository, and stronger lock concurrency safety. CI covers Python 3.9, 3.11, and 3.13. Adapter generation tests do not establish live-session compatibility with every closed-source harness.
+> **[v0.3.0](./docs/releases/v0.3.0.md)** brings cited topic recall, decision history, session-aware task updates and verified rolling recovery. Repeating an unchanged setup creates no new records.
 
 ## What It Solves
 
@@ -93,10 +93,10 @@ Agent Relay keeps a small, explicit handoff layer inside the project so an agent
 
 | Capability | Automatic behavior | Problem addressed |
 | --- | --- | --- |
-| Handoff | Read `HANDOFF.md` and the concise report first | A new agent does not know current state |
+| Handoff | Search decisions and checkpoints by topic after reading the handoff | The latest task may be unrelated to this conversation |
 | Record | Save result, files, verification, and next step at task end | Actionable context disappears with the chat |
 | Report | Emit a fixed current-state summary with `relay report` | Status requires reading all history |
-| Seal | Create a non-overwriting `vNNN` version at explicit delivery | Later edits overwrite delivered artifacts |
+| Seal | Preserve a separate `vNNN` archive only on explicit request | Ordinary deliveries can accumulate large copies |
 | Coordinate | Detect task-lease and write-scope conflicts | Multiple agents edit the same path |
 
 ## Why One Installation Is Enough
@@ -172,7 +172,7 @@ gh skill install chopperH0824/agent-relay agent-relay --scope user
 Pin the supply-chain version to a release tag:
 
 ```bash
-gh skill install chopperH0824/agent-relay agent-relay@v0.2.0 --scope user
+gh skill install chopperH0824/agent-relay agent-relay@v0.3.0 --scope user
 ```
 
 `npx skills` is a third-party installer with anonymous telemetry; set `DO_NOT_TRACK=1` to disable it. `gh skill` requires GitHub CLI 2.90.0+ and is currently a preview feature. Review [`SKILL.md`](./skills/agent-relay/SKILL.md) and the runtime before installation.
@@ -197,7 +197,7 @@ Adapter scope can also be requested in natural language:
 - **“Automatically match the agents already used by this project.”** selects the default `auto` mode.
 - **“Install entries for every supported Harness.”** selects `all`.
 
-Initialization is idempotent: enabling it again updates the same managed block instead of appending copies. Existing files are backed up before changes. Symlinks, external paths, and existing non-Relay Skills are not overwritten.
+Repeating an unchanged setup leaves the handoff, events and recovery files alone. Existing user instructions and edited independent bridges are preserved.
 
 ### Update an existing project
 
@@ -205,7 +205,28 @@ Updating the global Skill does not automatically replace project-local runtimes.
 
 > **Update Agent Relay in this project, preserving its adapter scope and history. Preview the differences first.**
 
-The new installer previews and applies the approved refresh. Runtime bytes must match recorded ownership or a known legacy revision; local edits stop replacement. Runtime, config, handoff, and changed adapters are backed up first. Unmodified owned bridges update too. Other projects are not bulk-refreshed.
+Review the listed changes and recovery path. The runtime must match its recorded checksum or a known legacy revision. Local runtime edits block replacement. Refresh only the requested projects. Their original tasks, events and seals remain intact.
+
+## A new conversation about an earlier choice
+
+> **Continue the panel interaction design. Why did we keep physical keys? Which choices were confirmed and what still needs testing?**
+
+An agent following the Skill extracts terms from the request and looks across goals, tasks, every checkpoint and recorded decisions. Results include dates, status and source paths. Each task appears once. Verify the underlying evidence before treating a recorded completion as approval.
+
+```bash
+python3 .agent-relay/relay.py recall "Panel|Display" "interaction" --limit 5
+python3 .agent-relay/relay.py recall --scope docs --since 2026-01-01 --json
+python3 .agent-relay/relay.py decision add "Keep physical keys" --reason "Review confirmed glove use" --basis confirmed --topic "Panel" --topic "interaction"
+python3 .agent-relay/relay.py decision list --history
+```
+
+Choices default to `proposed`. Reserve `confirmed` for explicit approval. Link project files with `--evidence` and retire an older choice with `--supersedes` followed by its event ID. Store personal preferences in trusted user-level instructions. Each query reads a single project. For an authorized summary across projects, call the reader separately for each approved root.
+
+**Search before upgrading.** From the new shared Skill directory, search 0.1.x and 0.2.x history without installing or migrating anything. Refresh a project's runtime to use new write commands and session checks.
+
+```bash
+python3 scripts/relay.py recall --project-root "/path/to/project" "Panel" "interaction"
+```
 
 ## Daily Use
 
@@ -232,7 +253,7 @@ The default report is a concise status summary:
 ```text
 Agent Relay report
 Health: healthy
-Project goal: Publish v0.2.0
+Project goal: Publish v0.3.0
 Active work: task-id · owner · docs/**
 Blocked work: None
 Last completed: Installer and runtime tests passed
@@ -253,7 +274,7 @@ Updated: 2026-08-28T09:00:00Z · event-id
 
 The machine contract follows [`report.schema.json`](./skills/agent-relay/assets/report.schema.json).
 
-Blocked/cancelled work is never counted as the last completion. The summary selects the most recently updated explicit goal, not a candidate. Doctor warns about expired leases. None of these checks replaces acceptance evidence, project freeze rules, or live deployment verification.
+Only completed tasks contribute to the last completion. The main goal is the active explicit long-term goal. Short-term goals and candidates are listed separately. Verify acceptance, frozen requirements and live status at the source.
 
 Non-Git reports compare files selected in the latest seal and distinguish changed, missing, and unchecked paths. New or unselected files are outside coverage. Git working-tree changes and sealed-artifact drift are separate evidence. See [status semantics and coverage](./skills/agent-relay/references/PROTOCOL.md#status-semantics).
 
@@ -274,6 +295,8 @@ User-stated goals are `explicit`; agent-inferred goals are only `candidate`. Goa
 Task starts, checkpoints, finishes, goal changes, initialization, and sealing each use one JSON file per event. Agents never append concurrently to one large log.
 
 ## Multi-Agent Coordination
+
+Pass the `--task-id` returned by `start` to every `checkpoint` and `finish`. A stable session ID is checked by digest. If a task started with a named owner but no session ID, repeat the same `--owner` on updates. Unbound anonymous and older tasks only have their ID as a check. A coordinated change of ownership requires `takeover`. See [operations](./skills/agent-relay/references/OPERATIONS.md).
 
 Tell the coordinating agent:
 
@@ -304,7 +327,7 @@ Tell the agent exactly what is ready to deliver:
 
 > **This is the final deliverable. Preview the seal scope, then seal `dist/final.pdf` with the label “Client delivery.”**
 
-The agent seals only when the complete conversational meaning clearly requests finalization or immediate delivery. An isolated “looks good” with unclear scope requires a question first.
+Keep ordinary deliveries in place. Only seal a separately requested version. If the scope of that request is unclear, identify the exact deliverables before copying them.
 
 Results live under `.agent-relay/versions/v001/`, `v002/`, and so on and never overwrite older versions. Every copied file records its byte size and SHA-256; integrity checks detect tampering. A Git code project may seal only the current `HEAD` and worktree state. Agent Relay does not commit automatically.
 
@@ -339,6 +362,9 @@ These are underlying interfaces called by the Skill and automation integrations,
 | --- | --- | --- |
 | `init --dry-run` | Preview installation | No |
 | `init --yes` | Install or update project capability | Yes |
+| `recall` | Search local project history with citations | No |
+| `decision` | Record or list choices and replacements | Depends on subcommand |
+| `takeover` | Transfer a live task with a recorded reason | Yes |
 | `start` | Create task, environment snapshot, and write lease | Yes |
 | `checkpoint` | Save a handoff point and renew the lease | Yes |
 | `finish` | Complete, block, or cancel work and release the lease | Yes |
@@ -399,11 +425,11 @@ Existing instruction files receive only this bounded block:
 <!-- agent-relay:end -->
 ```
 
-Pre-change copies live under `.agent-relay/backups/<timestamp>/`. Machine paths, locks, backups, and version artifacts are Git-ignored by default.
+When all files being replaced match their committed Git blobs and executable bits, record that commit. Otherwise verify one private snapshot in `.agent-relay/backups/previous/`. Staged and uncommitted edits must match the original Git commit to qualify. Existing historical archives and altered recovery sets are protected.
 
 ### Migration and opt-in features
 
-For upgrades, ask the agent to **“preview and migrate this project's Agent Relay state.”** Migration rewrites only the `config.json` and `goals.json` schema markers; goals, tasks, events, sealed versions, and environments are preserved, and the previous config is backed up first.
+Preview a schema 1 upgrade with the new installer’s `migrate --dry-run`. After approval it refreshes the runtime, project entries, state format, local environment and handoff, and appends a migration event. Original goal entries, task files, events and seals remain intact. Use `init` to refresh a schema 2 project.
 
 Lifecycle hooks are off by default and change no harness configuration; enable them only when the user's own runner should record work automatically. Cross-worktree coordination must be enabled separately in every worktree of the repository that should participate.
 
@@ -524,11 +550,11 @@ No. It does not commit, push, open a PR, or publish unless the current user expl
 
 ### Does “looks good” always seal a version?
 
-No. It seals only when context clearly says the complete deliverable is ready now. Ambiguous scope requires confirmation.
+No. Preserve an additional copy only when the user explicitly requests it.
 
 ### Why are report and status separate?
 
-`report` is a fixed user-facing summary. `status` exposes underlying goals, tasks, events, versions, and adapters. `doctor` verifies installation and integrity.
+`report` is a fixed user-facing summary. `status` exposes goals, tasks, the latest ten events, versions and adapters. `doctor` verifies installation and integrity.
 
 ### Does it store MCP tokens or SSH private keys?
 
@@ -540,6 +566,7 @@ Every modifying task declares project-relative write scopes. A second overlappin
 
 ## Roadmap
 
+- [x] Topic recall, decision history, session ownership and rolling recovery (`v0.3.0`)
 - [x] Agent Skills standard layout and one-time installer Skill
 - [x] Python standard-library project runtime
 - [x] Dry-run, idempotent managed blocks, backups, atomic writes, and uninstall

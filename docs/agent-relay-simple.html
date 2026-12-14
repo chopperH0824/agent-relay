@@ -352,11 +352,11 @@
 <body>
   <header class="hero band">
     <div class="inner">
-      <div class="brandline"><span class="brandmark">Agent Relay</span><span>v0.2.0 · Persistent project handoff protocol</span></div>
+      <div class="brandline"><span class="brandmark">Agent Relay</span><span>v0.3.0 · Persistent project handoff protocol</span></div>
       <div class="hero-copy">
         <div class="eyebrow">一次安装，项目长期生效</div>
-        <h1>Skill 只负责安装，<br>项目自己持续交接。</h1>
-        <p>第一次执行后，Agent Relay 把自动入口、运行脚本和交接状态留在当前项目。后续任何 Agent 打开文件夹都会先接手上下文，并可随时生成状态快报，无需用户再次触发 Skill。</p>
+        <h1>新开一个对话，<br>接着上次的决定做。</h1>
+        <p>决定、进度和依据保存在项目目录。新对话里，支持项目指令的 Agent 会按当前话题检索相关记录，即使中间做过其他任务也能查到。</p>
       </div>
       <div class="hero-facts">
         <div class="fact"><strong>自动进入</strong><span>Harness 启动时读取项目入口</span></div>
@@ -371,10 +371,10 @@
       <div class="inner">
         <div class="section-head"><div><div class="section-kicker">01 / SIMPLIFIED SCOPE</div><h2>只保留五项能力</h2></div><p>用户只需要感知五件事：新 Agent 能接上、过程有记录、现状能秒报、成果能封版、多人不会撞车。其余实现细节都隐藏在项目运行时中。</p></div>
         <div class="principle-grid">
-          <article class="principle-item"><div class="number">01</div><h3>自动接手</h3><p>任何 Agent 开始前先读短交接，知道目标、进度、阻塞和下一步。</p></article>
+          <article class="principle-item"><div class="number">01</div><h3>自动接手</h3><p>先读交接，再按主题查找目标、历史进度和已确认的决定。</p></article>
           <article class="principle-item"><div class="number">02</div><h3>自动记录</h3><p>任务结束后记录问题、动作、结果和验证，不保存冗长聊天与思维过程。</p></article>
           <article class="principle-item"><div class="number">03</div><h3>快速汇报</h3><p>只读汇总健康、目标、任务、版本、环境、阻塞与下一步。</p></article>
-          <article class="principle-item"><div class="number">04</div><h3>自动封版</h3><p>明确要定版或交付时保存不可变副本，后续继续修改工作稿。</p></article>
+          <article class="principle-item"><div class="number">04</div><h3>按需封版</h3><p>普通交付原位更新，明确要求保留版本时再另存归档。</p></article>
           <article class="principle-item"><div class="number">05</div><h3>自动协调</h3><p>Agent 先认领任务和文件；环境不兼容时说明替代方案并请求确认。</p></article>
         </div>
       </div>
@@ -411,7 +411,7 @@
         <div class="section-head"><div><div class="section-kicker">04 / EVERY SESSION</div><h2>后续每次自动循环</h2></div><p>用户照常描述任务。Agent Relay 在后台完成接手与收尾，除非发现文件冲突、环境缺失或定版范围不明确，才需要打断用户确认。</p></div>
         <div class="cycle-layout">
           <div class="cycle-diagram" aria-label="日常会话循环">
-            <div class="cycle-node one"><strong>1. 读取交接</strong><span>目标、任务、版本、最近动作与环境差异</span></div><div class="cycle-arrow right">→</div>
+            <div class="cycle-node one"><strong>1. 按主题接手</strong><span>目标、决定、历史进度与依据文件</span></div><div class="cycle-arrow right">→</div>
             <div class="cycle-node two"><strong>2. 认领范围</strong><span>声明任务与计划修改文件，检查是否冲突</span></div><div class="cycle-arrow down">↓</div>
             <div class="cycle-node three"><strong>3. 执行验证</strong><span>根据用户当前问题完成工作并进行必要验证</span></div><div class="cycle-arrow left">←</div>
             <div class="cycle-node four"><strong>4. 更新交接</strong><span>记录结果、释放任务、识别目标与封版意图</span></div><div class="cycle-arrow up">↑</div>
@@ -456,13 +456,13 @@
 
     <section class="release band">
       <div class="inner">
-        <div class="section-head"><div><div class="section-kicker">06 / VERSION SEALING</div><h2>定版只做一次判断</h2></div><p>识别的是“现在要交付”的完整语义，不是机械扫描单个关键词。明确时自动执行，模糊时只确认范围。</p></div>
+        <div class="section-head"><div><div class="section-kicker">06 / VERSION SEALING</div><h2>什么时候需要封存？</h2></div><p>只有明确要求保留一个版本时才额外存档。普通交付、验收和继续改稿都沿用当前文件。</p></div>
         <div class="decision-flow" aria-label="定版判断流程">
-          <div class="decision-node"><strong>收到用户消息</strong><p>例如“定版”“就按这个发”“可以了”。</p></div><div class="arrow">→</div>
-          <div class="decision-node question"><strong>是否明确立即交付？</strong><p>明确则继续；无法判断是步骤完成还是整体定版时询问。</p></div><div class="arrow">→</div>
+          <div class="decision-node"><strong>收到用户消息</strong><p>例如“把评审通过的这份单独留档”。</p></div><div class="arrow">→</div>
+          <div class="decision-node question"><strong>是否要求保留版本？</strong><p>先预览文件和大小。范围模糊时只确认要保留的文件。</p></div><div class="arrow">→</div>
           <div class="decision-node sealed"><strong>生成不可变版本</strong><p>复制交付物、计算校验值、汇总版本历程，再继续维护工作副本。</p></div>
         </div>
-        <div class="release-note"><div class="note"><strong>自动封版：</strong>“最终版”“就按这个发”“现在发给领导”。</div><div class="note"><strong>先确认：</strong>单独的“可以了”“就这样”，且上下文无法确定范围。</div></div>
+        <div class="release-note"><div class="note"><strong>单独封存</strong> “请把这份定稿封存为客户版。”</div><div class="note"><strong>原位交付</strong> “可以了”“就按这个发”不会自动生成额外副本。</div></div>
       </div>
     </section>
 
@@ -514,8 +514,8 @@
       </div>
     </section>
 
-    <section class="closing band"><div class="inner"><div><h2>最终体验：用户照常提需求</h2><p>Agent Relay 自动完成接手、认领、记录、汇报和封版。只有发生冲突、能力不匹配或定版范围模糊时，才需要用户做决定。</p></div><div class="command-line">install once → project stays relay-aware</div></div></section>
+    <section class="closing band"><div class="inner"><div><h2>最终体验：用户照常提需求</h2><p>按主题找回历史，查看来源和待核实的事项。只读查询不创建任务，修改前再认领范围。</p></div><div class="command-line">install once → project stays relay-aware</div></div></section>
   </main>
-  <footer><div class="inner"><span>Agent Relay v0.2.0 · simplified architecture</span><span>Project-local · Harness-adapted · Secret-safe</span></div></footer>
+  <footer><div class="inner"><span>Agent Relay v0.3.0 · simplified architecture</span><span>Project-local · Harness-adapted · Secret-safe</span></div></footer>
 </body>
 </html>

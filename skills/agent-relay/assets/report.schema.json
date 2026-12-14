@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/chopperH0824/agent-relay/blob/v0.2.0/skills/agent-relay/assets/report.schema.json",
+  "$id": "https://github.com/chopperH0824/agent-relay/blob/v0.3.0/skills/agent-relay/assets/report.schema.json",
   "title": "Agent Relay report v1",
   "type": "object",
   "required": [
@@ -296,6 +296,28 @@
                 "type": "string"
               }
             }
+          }
+        }
+      }
+    },
+    "current_decisions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "summary",
+          "reason",
+          "basis",
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "confirmed"
+          },
+          "basis": {
+            "const": "confirmed"
           }
         }
       }
