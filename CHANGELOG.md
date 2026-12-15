@@ -4,6 +4,13 @@ All notable changes to Agent Relay are documented here. The project follows [Sem
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-15
+
+### Added
+
+- Check approved project installations before and after agent-led shared Skill updates.
+- Compare runtime hashes, project bridges and full Skill copies without executing project code. Report version differences and incomplete scans in JSON.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added
@@ -90,7 +97,8 @@ All notable changes to Agent Relay are documented here. The project follows [Sem
 - Manual WorkBuddy bridge guidance without inventing an undocumented `skill.yml` schema.
 - MIT license, CI matrix, unit/integration tests, bilingual documentation, demo, and social preview assets.
 
-[Unreleased]: https://github.com/chopperH0824/agent-relay/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/chopperH0824/agent-relay/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.3.1
 [0.3.0]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.3.0
 [0.2.0]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.2.0
 [0.1.1]: https://github.com/chopperH0824/agent-relay/releases/tag/v0.1.1

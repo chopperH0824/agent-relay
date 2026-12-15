@@ -24,7 +24,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 SCHEMA_VERSION = 2
 READABLE_SCHEMAS = (1, 2)
 REPORT_SCHEMA_VERSION = 1
@@ -524,7 +524,7 @@ description: Recall project decisions and earlier work in new conversations. Use
 license: MIT
 metadata:
   author: chopperH0824
-  version: \"0.3.0\"
+  version: \"0.3.1\"
 ---
 
 # Agent Relay project bridge

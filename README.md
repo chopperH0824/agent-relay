@@ -72,7 +72,7 @@ Agent 将自然语言意图转换为项目内操作。历史目标只提供上�
 | 希望项目自己长期保留交接能力 | 希望项目指令绕过系统、组织或用户权限策略 |
 
 > [!NOTE]
-> **[v0.3.0](./docs/releases/v0.3.0.md) 已发布。** 新对话可以按主题找回以前的决定和进度，查看依据与替代关系。任务更新必须带编号，项目配置没有变化时重复初始化不再写文件。
+> **[v0.3.1](./docs/releases/v0.3.1.md)** 更新共享 Skill 时，Agent 会在更新前后检查指定目录中的项目，列出旧版、较新版本、本地修改和无法验证的安装。
 
 ## 它解决什么问题
 
@@ -172,7 +172,7 @@ gh skill install chopperH0824/agent-relay agent-relay --scope user
 可用发布标签固定供应链版本：
 
 ```bash
-gh skill install chopperH0824/agent-relay agent-relay@v0.3.0 --scope user
+gh skill install chopperH0824/agent-relay agent-relay@v0.3.1 --scope user
 ```
 
 `npx skills` 是第三方安装工具并包含匿名遥测；可用 `DO_NOT_TRACK=1` 关闭。`gh skill` 需要 GitHub CLI 2.90.0+，当前仍是 preview 功能。安装前请审查 [`SKILL.md`](./skills/agent-relay/SKILL.md) 和运行脚本。
@@ -281,6 +281,12 @@ Updated: 2026-08-28T09:00:00Z · event-id
 ### 多项目盘点
 
 对 Agent 说“只读检查这些本地项目的 Relay 状态”。安装器提供 `scripts/fleet_report.py`，支持重复传入 `--project` 或 `--root`；后者只检查指定目录及其直接子目录，不递归扫描家目录、不初始化项目、不执行各项目的运行脚本。
+
+手动执行只读版本检查时，传入允许递归检查的项目目录。省略参数时使用[本机目录清单](./skills/agent-relay/references/OPERATIONS.md#shared-skill-update-checklist)。
+
+```bash
+python3 skills/agent-relay/scripts/check_updates.py --root ~/Projects
+```
 
 ## 目标与动作
 

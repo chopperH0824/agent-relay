@@ -72,7 +72,7 @@ The agent translates intent into project-local operations. Historical goals prov
 | The project itself should retain handoff capability | You expect project rules to bypass system, organization, or user policy |
 
 > [!NOTE]
-> **[v0.3.0](./docs/releases/v0.3.0.md)** brings cited topic recall, decision history, session-aware task updates and verified rolling recovery. Repeating an unchanged setup creates no new records.
+> **[v0.3.1](./docs/releases/v0.3.1.md)** During shared Skill updates, the agent checks approved projects before and after the change and flags older, newer, modified or unverifiable installations.
 
 ## What It Solves
 
@@ -172,7 +172,7 @@ gh skill install chopperH0824/agent-relay agent-relay --scope user
 Pin the supply-chain version to a release tag:
 
 ```bash
-gh skill install chopperH0824/agent-relay agent-relay@v0.3.0 --scope user
+gh skill install chopperH0824/agent-relay agent-relay@v0.3.1 --scope user
 ```
 
 `npx skills` is a third-party installer with anonymous telemetry; set `DO_NOT_TRACK=1` to disable it. `gh skill` requires GitHub CLI 2.90.0+ and is currently a preview feature. Review [`SKILL.md`](./skills/agent-relay/SKILL.md) and the runtime before installation.
@@ -281,6 +281,12 @@ Non-Git reports compare files selected in the latest seal and distinguish change
 ### Audit several projects
 
 Ask the agent to inspect approved local projects read-only. The installer includes `scripts/fleet_report.py` with repeatable `--project` and `--root` options. A root scan covers that directory and immediate children only: no recursive home scan, initialization, or execution of project-local runtimes.
+
+For a manual read-only check, supply an approved directory to search recursively. Omit arguments to use the [local inventory](./skills/agent-relay/references/OPERATIONS.md#shared-skill-update-checklist).
+
+```bash
+python3 skills/agent-relay/scripts/check_updates.py --root ~/Projects
+```
 
 ## Goals and Events
 

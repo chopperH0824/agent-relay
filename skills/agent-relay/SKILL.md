@@ -4,7 +4,7 @@ description: Recover project decisions and prior work across new conversations i
 license: MIT
 metadata:
   author: chopperH0824
-  version: "0.3.0"
+  version: "0.3.1"
   homepage: https://github.com/chopperH0824/agent-relay
 ---
 
@@ -62,6 +62,10 @@ python3 .agent-relay/relay.py goal add "Maintain an accessible guide" --kind exp
 ```
 
 Run new write commands only on an updated project runtime. For older projects, keep decisions in the existing approved project document and include relevant context in the ordinary task summary. Use `explicit` for user-stated goals and `candidate` for inferences. A short-term goal stays separate from the project's long-term purpose. Never silently approve, complete or supersede a goal to tidy a report.
+
+## Automatic checks during updates
+
+Whenever asked to update or release the shared Agent Relay Skill, follow the [update checklist](references/OPERATIONS.md#shared-skill-update-checklist) automatically. Before changing the shared copy and again after updating it, run `python3 scripts/check_updates.py` from the trusted target Skill. Use the approved machine inventory, including newly discovered projects under its roots. Report older, newer, locally modified and unverified copies separately. This read-only check does not authorize writes to other projects, publishing or a background job. Skip it during ordinary project work and single-project setup.
 
 ## Installation and maintenance
 
